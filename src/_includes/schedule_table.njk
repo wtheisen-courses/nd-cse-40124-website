@@ -52,6 +52,8 @@
                 {% for theme in schedule %}
                     {% for day in theme.days %}
                         {% set dayIndex = loop.index0 %}
+                        {# a topic can take more than one day, so a row goes by its date #}
+                        {% set row_id = 'day-' + day.iso %}
 
                         <tr class="topic-row">
                             {% if dayIndex == 0 %}
@@ -65,15 +67,17 @@
                             {% set day_resources = resources[day.topic] if day.topic else [] %}
                             {% if day.kind == 'off' %}
                                 <i class="text-muted">{{ day.title }}</i>
-                            {% elif day.kind == 'exam' or day.kind == 'event' %}
+                            {% elif day.kind == 'exam' %}
+                                <a href="{{ day.href }}"><i class="text-danger">{{ day.title }}</i></a>
+                            {% elif day.kind == 'event' or day.kind == 'due' %}
                                 <i class="text-danger">{{ day.title }}</i>
+                            {% elif not day_resources | length %}
+                                {{ day.title }}
                             {% else %}
-                                <span onclick="toggleResources('{{ day.topic }}','{{ unit_id }}')" style="cursor: pointer;">
+                                <span onclick="toggleResources('{{ row_id }}','{{ unit_id }}')" style="cursor: pointer;">
                                     {{ day.title }}
-                                    {% if day_resources | length %}
-                                        <i class="fa-solid fa-circle-info"></i>
-                                        <i class="fa-solid fa-caret-right caret-icon" id="{{ day.topic }}"></i>
-                                    {% endif %}
+                                    <i class="fa-solid fa-circle-info"></i>
+                                    <i class="fa-solid fa-caret-right caret-icon" id="{{ row_id }}"></i>
                                 </span>
                             {% endif %}
                             </td>
@@ -88,7 +92,7 @@
                             </td>
                         </tr>
                         {% if day_resources | length %}
-                            <tr id="resources-{{ day.topic }}" class="resource-row" style="display: none;">
+                            <tr id="resources-{{ row_id }}" class="resource-row" style="display: none;">
                                 <td colspan="3">
                                     {% set resourcesList = day_resources %}
                                     {% include "resource_sections.njk" %}

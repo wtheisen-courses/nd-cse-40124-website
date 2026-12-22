@@ -16,7 +16,6 @@ navigation:
 ---
 
 {% set reading_number = reading.numberStr %}
-{% set reading_display = reading.readingDisplay %}
 {% set quiz_link = reading.link %}
 
 {% if reading_number == "01" %}
@@ -72,9 +71,9 @@ navigation:
 {% if reading.topics | length %}
 <h2>Topics</h2>
 {% for topic in reading.topics %}
-    {% set topic_resources = resources[reading.topicSlugs[loop.index0]] %}
+    {% set topic_resources = resources[topic.slug] %}
 
-    <h3>{{ topic }}</h3>
+    <h3>{{ topic.title }}</h3>
 
     {% if topic_resources | length %}
         {% set resourcesList = topic_resources %}

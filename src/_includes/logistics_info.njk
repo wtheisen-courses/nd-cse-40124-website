@@ -37,17 +37,14 @@
                                     {% set times_list = (times_list.push(time), times_list) %}
                                 {% endfor %}
                                 <strong>{{ days_list | join(' / ') }}</strong>
-                                {% if times_list | length %}
-                                    {{ times_list[0] }}
-                                {% endif %}
+                                {{ times_list[0] or 'TBA' }}
                             {% else %}
-                                <strong>M / W</strong> 3:30 PM - 4:45 PM
+                                TBA
                             {% endif %}
                         </dd>
 
                         <dt><i class="fa fa-home"></i> Location</dt>
-                        <dd>{{ semesterInfo.class_location if semesterInfo.class_location else 'TBD' }}</dd>
-
+                        <dd>{{ semesterInfo.class_location if semesterInfo.class_location else 'TBA' }}</dd>
 
                         <dt><i class="fa fa-slack"></i> Slack</dt>
                         <dd>
@@ -65,16 +62,12 @@
                         {% if instructor %}
                             <dt><i class="fa fa-user"></i> Professor</dt>
                             <dd>
-                                {% if instructor.name %}
-                                    {% if instructor.github %}
-                                        <a href="http://www.williamtheisen.com">{{ instructor.name }}</a>
-                                    {% else %}
-                                        {{ instructor.name }}
-                                    {% endif %}
-                                    (<a href="mailto:{{ instructor.netid }}@nd.edu">{{ instructor.netid }}@nd.edu</a>)
+                                {% if instructor.github %}
+                                    <a href="http://www.williamtheisen.com">{{ instructor.name }}</a>
                                 {% else %}
-                                    <a href="http://www.williamtheisen.com">Dr. Bill Theisen</a> (<a href="mailto:wtheisen@nd.edu">wtheisen@nd.edu</a>)
+                                    {{ instructor.name }}
                                 {% endif %}
+                                (<a href="mailto:{{ instructor.netid }}@nd.edu">{{ instructor.netid }}@nd.edu</a>)
                             </dd>
                             <dd>I think many students just call me Theisen (pronounced "Tyson"), which is fine too.</dd>
 
@@ -115,22 +108,19 @@
                                         {% endif %}
                                     {% endfor %}
                                     {% if not found_location %}
-                                        350 Fitz
+                                        TBA
                                     {% endif %}
                                 {% else %}
-                                    350 Fitz
+                                    TBA
                                 {% endif %}
                             </dd>
                         {% else %}
-                            <dt><i class="fa fa-user"></i> Instructor</dt>
-                            <dd><a href="http://www.williamtheisen.com">Bill Theisen</a> (<a href="mailto:wtheisen@nd.edu">wtheisen@nd.edu</a>)</dd>
-                            <dd>Please use Dr./Professor Bill or <br>Dr./Professor Theisen</dd>
-
+                            <dt><i class="fa fa-user"></i> Professor</dt>
+                            <dd>TBA</dd>
                             <dt><i class="fa fa-life-ring"></i> Office Hours</dt>
-                            <dd><strong>T/TR</strong> 2:00 PM - 4:00 PM, and by <strong>appointment</strong></dd>
-
+                            <dd>TBA</dd>
                             <dt><i class="fa fa-briefcase"></i> Office Location</dt>
-                            <dd>350 Fitz</dd>
+                            <dd>TBA</dd>
                         {% endif %}
                     </dl>
                 </div>
@@ -141,6 +131,9 @@
             <h3>Teaching Assistants</h3>
 
             <div class="row">
+                {% if not semesterInfo.TAs | length %}
+                    <div class="col-md-4"><p>TBA</p></div>
+                {% endif %}
                 {% set ta_count = 0 %}
                 {% for ta_id, ta_data in semesterInfo.TAs %}
                     <div class="col-md-4">

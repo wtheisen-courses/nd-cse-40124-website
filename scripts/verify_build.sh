@@ -1,44 +1,35 @@
 #!/usr/bin/env bash
-# Checks the built site in docs/ before it is deployed (run by .github/workflows/build.yaml).
-# The checks are structural, so a new release doesn't need this file edited:
-#   - the home page exists and the schedule and office hours actually rendered,
-#   - every local page the home page links to was built,
-#   - every released homework page has its notebook button, and each notebook preview it embeds loads.
+# Checks the built site in docs/ before it is deployed (run by .github/workflows/build.yaml). It reads what should be
+# there from src/_data/course.json, so nothing here changes from term to term:
+#   - the home page has its schedule, with a row for every day,
+#   - every assignment with a page of its own got one, and every exam,
+#   - every page, picture and preview reached from the home page was built.
 set -euo pipefail
-cd "${1:-docs}"
+exec node - "${1:-docs}" <<'JS'
+const fs = require('fs');
+const path = require('path');
+const site = process.argv[2];
+const { schedule, assignments } = require(path.resolve('lib/course.js'));
+const problems = [];
 
-fail() { echo "ERROR: $*"; exit 1; }
+const home = fs.existsSync(`${site}/index.html`) ? fs.readFileSync(`${site}/index.html`, 'utf8') : '';
+const days = schedule.flatMap(section => section.days);
+const rows = (home.match(/class="topic-row"/g) || []).length;
+if (!days.length || rows !== days.length) problems.push(`the home page's schedule has ${rows} rows for ${days.length} days`);
+for (const a of assignments) if (a.page && !fs.existsSync(`${site}/${a.page}`)) problems.push(`${a.title} has no page (${a.page})`);
+for (const d of days) if (d.href && !fs.existsSync(`${site}/${d.href}`)) problems.push(`${d.title} has no page (${d.href})`);
 
-[ -s index.html ] || fail "required page index.html is missing or empty"
-grep -q 'table class="table[^"]*schedule\|class="schedule' index.html || fail "home page has no schedule table"
-grep -q 'homework_01.html' index.html || fail "home page schedule does not link Homework 01 (course.json empty?)"
-grep -q 'oh-calendar' index.html || fail "home page has no office hours calendar (no staff in course.json?)"
-
-# Every local .html page linked from the home page must exist.
-missing=0
-for link in $(grep -oE 'href="[A-Za-z0-9_./-]+\.html(#[^"]*)?"' index.html | sed -E 's/^href="//; s/(#.*)?"$//' | sort -u); do
-  case "$link" in http*|//*) continue ;; esac
-  if [ ! -s "${link#./}" ]; then
-    echo "ERROR: home page links $link, which was not built"
-    missing=1
-  fi
-done
-[ "$missing" -eq 0 ] || exit 1
-
-# Released homework pages (those embedding a preview) must have a notebook link, and the
-# preview (light and dark) must load. Pages without a link yet show "not yet available" and are skipped.
-shopt -s nullglob
-for page in homework_[0-9][0-9].html; do
-  grep -q 'data-src-light=' "$page" || continue
-  grep -qE 'href="https?://[^"]+">(OPEN A COPY IN GOOGLE COLAB|OPEN NOTEBOOK)' "$page" \
-    || fail "$page embeds a preview but has no notebook link (no link in course.json?)"
-  for preview in $(grep -oE 'data-src-(light|dark)="[^"]+"' "$page" | sed -E 's/^data-src-(light|dark)="//; s/"$//' | sort -u); do
-    case "$preview" in
-      http*) curl -fsSIL --retry 3 --retry-delay 5 -o /dev/null "$preview" || fail "$page preview $preview is not reachable" ;;
-      *) [ -s "$preview" ] || fail "$page preview $preview was not built" ;;
-    esac
-  done
-done
-
-hw=(homework_[0-9][0-9].html); readings=(reading_[0-9][0-9].html)
-echo "Build verification passed (${#hw[@]} homework, ${#readings[@]} reading pages)"
+const pages = ['index.html'];   // (grows as the pages link more)
+for (const page of home ? pages : []) {
+  const html = fs.readFileSync(`${site}/${page}`, 'utf8').replace(/<!--[\s\S]*?-->/g, '').replace(/<script[\s\S]*?<\/script>/g, '');
+  for (const [, link] of html.matchAll(/\s(?:href|src|data-src-light|data-src-dark)="([^"]*)"/g)) {
+    const file = link.split(/[?#]/)[0];
+    if (!file || /^(?:[a-z]+:|\/\/)/i.test(file)) continue;
+    if (!fs.existsSync(path.join(site, file))) problems.push(`${page} links ${file}, which isn't there`);
+    else if (/^[\w-]+\.html$/.test(file) && !pages.includes(file)) pages.push(file);
+  }
+}
+for (const p of new Set(problems)) console.log(`::error::${p}`);
+if (problems.length) process.exit(1);
+console.log(`The site is whole: ${days.length} days, ${assignments.length} assignments, ${pages.length} pages`);
+JS

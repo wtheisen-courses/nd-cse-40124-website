@@ -157,6 +157,9 @@ module.exports = function(eleventyConfig) {
       }
     }
 
+    // Nothing with a time yet: the course hasn't said when class or office hours are
+    if (globalMaxEnd === 0) return '<p class="oh-calendar-empty">Class and office hours: TBA</p>';
+
     // Calculate time range - round to hour boundaries
     const startHour = Math.floor(globalMinStart / 60);
     const endHour = Math.ceil(globalMaxEnd / 60);
