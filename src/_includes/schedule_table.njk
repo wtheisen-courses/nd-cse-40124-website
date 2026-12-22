@@ -50,15 +50,14 @@
             </thead>
             <tbody>
                 {% for theme in schedule %}
+                    {% set unit_id = 'unit-' + loop.index %}
                     {% for day in theme.days %}
                         {% set dayIndex = loop.index0 %}
-                        {# a topic can take more than one day, so a row goes by its date #}
-                        {% set row_id = 'day-' + day.iso %}
+                        {# a topic can take more than one day, and a day hold more than one, so a row goes by its place #}
+                        {% set row_id = unit_id + '-' + loop.index %}
 
                         <tr class="topic-row">
                             {% if dayIndex == 0 %}
-                                {% set unit_id = theme.name | replace(" ", "_") %}
-
                                 <td id="unit-cell-{{ unit_id }}" rowspan="{{ theme.days | length }}" class="text-strong text-primary text-center unit">{{ theme.name }}</td>
                             {% endif %}
 
