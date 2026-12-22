@@ -1,55 +1,148 @@
 name: Build Site (11ty)
 
-# The site is built from src/_data/course.json, which Bill's Editor's publish step commits here whenever the
-# course changes (`ai2ai site cse-40124`), so a push is the only trigger needed.
+# The site is built from src/_data/course.json, what the course says in Bill's Editor (README.md). Every ten minutes
+# this reads the course repo itself and, when what the site shows has changed, builds, checks and deploys, then commits
+# the course.json that went live. It runs only here, on GitHub: nobody's computer has to be on.
+#
+# When something in the course can't be read or a page is missing, nothing is deployed: the site stays as it was and an
+# issue in this repo says what to fix. The issue closes itself when the next run works.
+
 on:
   push:
     branches: [ main ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
+  schedule:
+    - cron: '7-59/10 * * * *'
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
-  contents: read
+  contents: write   # commits course.json
+  issues: write     # says what went wrong
   pages: write
   id-token: write
 
-# One deployment at a time; queue rather than cancel, so a push never cancels a deploy in progress
+# One at a time; queue rather than cancel, so a check never cancels a deploy in progress
 concurrency:
-  group: "pages"
+  group: ${{ github.event_name == 'pull_request' && github.ref || 'pages' }}
   cancel-in-progress: false
+
+env:
+  COURSE: cse-40124
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.changed.outputs.deploy }}
+      said: ${{ steps.said.outputs.said }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v7
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
+      # ----- the course as it is now (not for a push or a pull request: those build with the course.json they have)
+      - name: The course
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        uses: actions/checkout@v7
+        with:
+          repository: wtheisen-courses/${{ env.COURSE }}
+          ssh-key: ${{ secrets.COURSE_KEY }}
+          path: _course
+      - name: The shared library
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        uses: actions/checkout@v7
+        with:
+          repository: wtheisen-courses/library
+          ssh-key: ${{ secrets.LIBRARY_KEY }}
+          path: _library
+          sparse-checkout: |
+            /*
+            !/visualizations/
+          sparse-checkout-cone-mode: false
+      - name: The editor's course reader
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        uses: actions/checkout@v7
+        with:
+          repository: wtheisen-courses/billding-blocks
+          ssh-key: ${{ secrets.EDITOR_KEY }}
+          path: _editor
+          sparse-checkout: native/BookCore
+      - name: Its build, if this one was built before
+        id: reader
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        uses: actions/cache@v4
+        with:
+          path: _reader
+          key: bookmodel-${{ runner.os }}-${{ hashFiles('_editor/native/BookCore/Package.swift', '_editor/native/BookCore/swift-version', '_editor/native/BookCore/Sources/**') }}
+      - name: Build it
+        if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && steps.reader.outputs.cache-hit != 'true'
+        working-directory: _editor/native/BookCore
+        run: |
+          if ! command -v swift >/dev/null; then
+            V=$(cat swift-version)
+            curl -sSfL "https://download.swift.org/swift-$V-release/ubuntu2404/swift-$V-RELEASE/swift-$V-RELEASE-ubuntu24.04.tar.gz" -o "$RUNNER_TEMP/swift.tgz"
+            sudo mkdir -p /opt/swift && sudo tar xzf "$RUNNER_TEMP/swift.tgz" -C /opt/swift --strip-components=1
+            export PATH=/opt/swift/usr/bin:$PATH
+          fi
+          swift build -c release --product bookmodel
+          # with the Swift libraries it runs on beside it, so a kept build runs without the toolchain
+          mkdir -p "$GITHUB_WORKSPACE/_reader"
+          cp .build/release/bookmodel "$GITHUB_WORKSPACE/_reader/"
+          ldd .build/release/bookmodel | awk '$3 ~ /swift/ {print $3}' | xargs cp -Lt "$GITHUB_WORKSPACE/_reader"
+
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: 'npm'
 
-      - name: Install dependencies
-        run: npm ci
+      - name: What the site shows of it
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: |
+          rm -rf _library/.git _course/.git && cp -R _course/. _library/
+          node scripts/update_course.js "$COURSE" _library _reader/bookmodel 2>&1 | tee "$RUNNER_TEMP/said"
 
-      - name: Build site with 11ty
-        run: npm run build
+      - name: Has it changed?
+        id: changed
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ -z "$(git status --porcelain src/_data)" ]; then
+            echo "Nothing the site shows has changed"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+            if [ "$GITHUB_REF" = refs/heads/main ] && [ "$GITHUB_EVENT_NAME" != pull_request ]; then echo "deploy=true" >> "$GITHUB_OUTPUT"; fi
+          fi
 
-      - name: Verify build output
-        run: bash scripts/verify_build.sh docs
+      # ----- the site
+      - name: Build and check
+        if: steps.changed.outputs.build == 'true'
+        run: |
+          npm ci
+          npm run build
+          bash scripts/verify_build.sh docs 2>&1 | tee "$RUNNER_TEMP/said"
 
-      - name: Upload artifact
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+      - name: Upload the site
+        if: steps.changed.outputs.deploy == 'true'
         uses: actions/upload-pages-artifact@v5
         with:
           path: ./docs
 
+      - name: Hand on the data it was built from
+        if: steps.changed.outputs.deploy == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: data
+          path: src/_data/course.json
+          retention-days: 1
+      - name: What went wrong
+        id: said
+        if: failure()
+        run: |
+          { echo 'said<<END-OF-SAID'; sed -n 's/^::error:://p' "$RUNNER_TEMP/said" | head -20 || true; echo END-OF-SAID; } >> "$GITHUB_OUTPUT"
+
   deploy:
     needs: build
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: needs.build.outputs.deploy == 'true'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -58,3 +151,36 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+  # What went live is what the repo keeps (after the deploy, so one that failed is tried again); and an issue says when
+  # the course can't be shown, where whoever edits it will see it.
+  after:
+    needs: [ build, deploy ]
+    if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        if: needs.deploy.result == 'success'
+        with:
+          name: data
+          path: src/_data
+      - name: Keep the course as it went live
+        if: needs.deploy.result == 'success'
+        run: |
+          if [ -n "$(git status --porcelain src/_data)" ]; then
+            git config user.name "Course site"
+            git config user.email "actions@users.noreply.github.com"
+            git add src/_data
+            git commit -q -m "The course as it is now"
+            git push -q
+          fi
+      - name: Open an issue, or close it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WORKED: ${{ needs.build.result == 'success' && needs.deploy.result != 'failure' }}
+          SAID: ${{ needs.build.outputs.said }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash scripts/report.sh

@@ -1,26 +1,50 @@
-# CSE 40124 — Reinforcement Learning
+# CSE 40124: Reinforcement Learning
 
-Source for [the course website](https://40124.williamtheisen.com/), built with Eleventy. Everything about the course (schedule, topics and their links, assignments, staff and office hours) comes from `src/_data/course.json`, the export Bill's Editor writes (`ai2ai site cse-40124` in billding-blocks). Don't edit it here: change the course in the editor and publish. `lib/course.js` is its one reader; each file in `src/_data/` is a view of it.
+The public site for CSE 40124, [40124.williamtheisen.com](https://40124.williamtheisen.com/), built with Eleventy.
 
-## Assignment publishing standard
+## Changing what it says
 
-Use this workflow for future homework, practice packet, and exam releases:
+**The schedule, assignments, links, staff, room and office hours come from Bill's Editor.** Change them there (or in the
+course repo's `course.json` and the topics' `resources.csv`) and the site follows by itself within about fifteen minutes.
+Nothing is typed into this repo for that, and `src/_data/course.json` is written by the build: never edit it.
 
-- Link the course schedule to a website landing page, rather than directly to a document. Use the existing reading/homework styling, theme support, and navigation.
-- Homework notebook buttons should open a student copy in Colab (`#copy=true`). The homework data loader applies this to Colab links and converts Drive notebook links to Colab first. Keep the instructor's original as the source.
-- Practice packet Google Docs should offer a **Make a copy** button (`/copy`) and a separate embedded document preview (`/preview`). The assessment data loader generates both automatically for new scheduled packets. PDFs can be previewed and downloaded; they do not support the Google Docs copy prompt.
-- Include a readable embedded preview on each homework and practice packet landing page. For notebooks, render the student notebook with `scripts/render_notebook_preview.py` into `static/homeworks/homeworkNN/homeworkNN` (it writes `-light.html` and `-dark.html`) and commit both; the page picks them up automatically.
-- Include the correct Canvas submission link where applicable, and verify its deadline. Homework (`canvasLink`) and packet (`submissionLink`) links are set in `src/_data/homeworks.js` and `src/_data/assessments.js`; none are configured yet for this course.
-- Keep solutions in their own section on the landing page, with schedule solution links targeting `#solutions`. Solutions and exam review documents should open for reading, not force a student copy.
-- Add exam documents and solutions to the course only when authorized for release after the exam. A populated link is treated as released; the website does not enforce release dates. Until then, the exam landing page shows an availability message.
-- Before publishing, build with the current course export, check the generated links, and verify the live landing page, copy prompt, preview, and submission destination. If a preview or submission link is not ready, report that explicitly rather than calling the release complete.
+| To change | Where |
+|---|---|
+| A date, a lecture, a due date, an exam | the course's schedule |
+| An assignment's title, points, link or solutions | the course's assignments: a link shows as soon as it is filled in |
+| A topic's readings, videos and papers | the topic's resources |
+| The room, class time, staff, office hours | the course's details; whatever is empty shows as TBA |
+| The description, grading table, policies and due times | `src/index.njk` in this repo |
+| The final project's page | `src/project.njk` in this repo |
 
-The shared templates apply these defaults to future assignments. Do not replace them with one-off direct-document schedule links.
+A topic's slides are linked once they are published, and not before.
 
-## Development and deployment
+**If something is wrong** (a day that isn't a date, a topic that doesn't exist), the site stays as it was and an issue
+named "The site can't update" opens here, saying what to fix. It closes when the site updates again. To update right away, or to
+see what happened, open **Actions > Build Site > Run workflow**.
 
-Run `npm ci` and `npm run build`. The build needs no network. Generated files are written to `docs/`.
+## How it works
 
-Changes pushed to `main` build and deploy through `.github/workflows/build.yaml`. Verify the deployment succeeds and inspect the live result.
+- `.github/workflows/build.yaml` reads the course every ten minutes, and builds and deploys when what the site shows has
+  changed. A push to `main` builds and deploys too. It needs three secrets, `COURSE_KEY`, `LIBRARY_KEY` and `EDITOR_KEY`:
+  read-only keys made by `tools/site_keys.sh cse-40124` in billding-blocks.
+- GitHub turns the ten-minute check off when a public repo has had no commit for 60 days (a summer), and emails first: turn it back
+  on under **Actions > Build Site**.
+- `lib/course.js` is the one reader of `course.json`; every page's data is a view of it. It, `lib/coursework.js`,
+  `scripts/` and the schedule's templates are the same in the other course sites: change them together.
+- An assignment's page comes from its id: `hw-03` is `homework_03.html`, `lab-02` is `lab_02.html`, `reading-01` is
+  `reading_01.html`, `packet-01` is `practice_packet_01.html`.
 
-**Course edits publish through a push.** The editor's publish step commits a new `src/_data/course.json` here when the course changes, and that push builds and deploys the site. Before deploying, `scripts/verify_build.sh` checks that the core pages and office hours rendered, that every page the home page links to was built, and that each released homework has its notebook link and a reachable preview. It needs no edits per release.
+## Notebook previews
+
+A homework or lab with a notebook shows a preview when its light and dark pages are committed as
+`static/homeworks/homeworkNN/homeworkNN-{light,dark}.html` or `static/labs/labNN/labNN-{light,dark}.html`.
+
+## Developing
+
+```bash
+npm ci
+npm run serve                     # with live reload
+npm run build                     # into docs/
+bash scripts/verify_build.sh      # what the build checks before it deploys
+```

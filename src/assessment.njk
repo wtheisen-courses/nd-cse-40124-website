@@ -19,8 +19,8 @@ navigation:
 <h2>{% if assessment.isPractice %}Practice packet{% else %}Exam{% endif %}</h2>
 {% if assessment.link %}
 <div class="alert alert-success">
-  {% if assessment.copyLink %}
-  <a href="{{ assessment.copyLink }}">Make a copy of {{ assessment.title }}</a>
+  {% if assessment.copies %}
+  <a href="{{ assessment.open }}">Make a copy of {{ assessment.title }}</a>
   {% else %}
   <a href="{{ assessment.link }}">Open {{ assessment.title }}</a>
   {% endif %}
@@ -29,22 +29,17 @@ navigation:
 <p class="text-muted">{% if assessment.isPractice %}The practice packet{% else %}The exam document{% endif %} has not been posted yet.</p>
 {% endif %}
 
-{% if assessment.previewLink %}
+{% if assessment.preview %}
 <h2>Document preview</h2>
-<p>Read the document below, or <a href="{{ assessment.link }}" target="_blank" rel="noopener">open the original in a new tab</a>.{% if assessment.copyLink %} Use the copy button above to work in your own document.{% endif %}</p>
+<p>Read the document below, or <a href="{{ assessment.link }}" target="_blank" rel="noopener">open the original in a new tab</a>.{% if assessment.copies %} Use the copy button above to work in your own document.{% endif %}</p>
 <div class="embed-responsive embed-responsive-4by3">
-  <iframe class="embed-responsive-item course-embed" width="100%" height="800" src="{{ assessment.previewLink }}" title="{{ assessment.title }} preview" loading="lazy"></iframe>
+  <iframe class="embed-responsive-item course-embed" width="100%" height="800" src="{{ assessment.preview }}" title="{{ assessment.title }} preview" loading="lazy"></iframe>
 </div>
 {% endif %}
 
 {% if assessment.isPractice %}
 <h2>Submission</h2>
-{% if assessment.submissionLink %}
-<p>Upload your completed practice packet to Canvas. The submission page has the deadline and upload details.</p>
-<p><a class="btn btn-primary" href="{{ assessment.submissionLink }}">Submit {{ assessment.title }} on Canvas</a></p>
-{% else %}
-<p class="text-muted">The Canvas submission link will be added when available.</p>
-{% endif %}
+<p>Upload your completed practice packet to Canvas, or hand it in on paper at the exam.</p>
 {% endif %}
 
 <h2 id="solutions">Solutions</h2>
@@ -57,4 +52,4 @@ navigation:
 <p class="text-muted">Solutions have not been posted yet.</p>
 {% endif %}
 
-<p><a href="{{ assessment.relatedSlug }}.html">{% if assessment.isPractice %}Exam{% else %}Practice Packet{% endif %} {{ assessment.number }}</a> &middot; <a href="index.html#schedule">Back to the course schedule</a></p>
+<p>{% if assessment.relatedSlug %}<a href="{{ assessment.relatedSlug }}.html">{% if assessment.isPractice %}Exam{% else %}Practice Packet{% endif %} {{ assessment.number }}</a> &middot; {% endif %}<a href="index.html#schedule">Back to the course schedule</a></p>

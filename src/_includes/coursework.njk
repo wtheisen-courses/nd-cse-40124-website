@@ -1,0 +1,44 @@
+{# A homework's or a lab's page (homework.njk, lab.njk). Expects: work, from lib/coursework.js #}
+{% set thing = 'notebook' if work.isNotebook else 'document' %}
+
+<h2>Task 1: {{ thing | capitalize }}</h2>
+
+{% if work.open %}
+<p>{% if work.copies %}The button opens your own copy{% else %}Open the {{ thing }}{% endif %}{% if work.where %} in {{ work.where }}{% endif %}. Answer the included questions, and submit it by the due date in the <a href="index.html#schedule">schedule</a>.</p>
+
+<div class="alert alert-success">
+<a href="{{ work.open }}">OPEN {% if work.copies %}A COPY{% else %}{{ thing | upper }}{% endif %}{% if work.where %} IN {{ work.where | upper }}{% endif %}</a>
+</div>
+{% else %}
+<div class="alert alert-warning">
+<p>The {{ thing }} isn't posted yet. Please check back later.</p>
+</div>
+{% endif %}
+
+{% if work.previewBase %}
+<p>The notebook is shown below to read; work in your own copy.</p>
+
+<div class="embed-responsive embed-responsive-4by3">
+<iframe
+    class="embed-responsive-item course-embed theme-notebook-frame"
+    width="100%"
+    height="800"
+    src="{{ work.previewBase }}-light.html"
+    data-src-light="{{ work.previewBase }}-light.html"
+    data-src-dark="{{ work.previewBase }}-dark.html"></iframe>
+</div>
+{% elif work.preview %}
+<p>The document is shown below to read; work in your own copy.</p>
+
+<div class="embed-responsive embed-responsive-4by3">
+<iframe class="embed-responsive-item course-embed" width="100%" height="800" src="{{ work.preview }}"></iframe>
+</div>
+{% endif %}
+
+<h2>Task 2: Submission</h2>
+
+{% if work.isNotebook %}
+<p>Follow the submission instructions at the end of the notebook, then upload the file they ask for to Canvas.</p>
+{% else %}
+<p>Upload the document to Canvas as a PDF.</p>
+{% endif %}

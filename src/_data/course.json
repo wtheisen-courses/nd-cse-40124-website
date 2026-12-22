@@ -460,6 +460,7 @@
   "rl-bandits": {
    "title": "Multi-Armed Bandits",
    "unit": 1,
+   "pages": {},
    "resources": [
     {
      "id": "sutton-barto-chapter-1",
@@ -504,11 +505,13 @@
   "rl-ucb": {
    "title": "Exploring Smarter: UCB and Thompson Sampling",
    "unit": 1,
+   "pages": {},
    "resources": []
   },
   "rl-mdps": {
    "title": "Markov Decision Processes",
    "unit": 1,
+   "pages": {},
    "resources": [
     {
      "id": "sutton-barto-chapter-3",
@@ -528,6 +531,7 @@
   "rl-bellman": {
    "title": "Value Functions and Bellman Equations",
    "unit": 1,
+   "pages": {},
    "resources": [
     {
      "id": "sutton-barto-chapter-3",
@@ -547,6 +551,7 @@
   "rl-dp": {
    "title": "Policy and Value Iteration",
    "unit": 1,
+   "pages": {},
    "resources": [
     {
      "id": "sutton-barto-chapter-4",
@@ -566,6 +571,7 @@
   "rl-mc": {
    "title": "Monte Carlo Methods",
    "unit": 1,
+   "pages": {},
    "resources": [
     {
      "id": "sutton-barto-chapter-5",
@@ -585,6 +591,7 @@
   "rl-td": {
    "title": "Temporal-Difference Learning",
    "unit": 1,
+   "pages": {},
    "resources": [
     {
      "id": "sutton-barto-chapter-6",
@@ -604,6 +611,7 @@
   "rl-qlearning": {
    "title": "SARSA and Q-Learning",
    "unit": 1,
+   "pages": {},
    "resources": [
     {
      "id": "sutton-barto-chapter-6",
@@ -623,6 +631,7 @@
   "rl-approx": {
    "title": "Function Approximation",
    "unit": 1,
+   "pages": {},
    "resources": [
     {
      "id": "sutton-barto-chapters-9-and-10",
@@ -642,6 +651,7 @@
   "rl-dqn": {
    "title": "Deep Q-Networks",
    "unit": 1,
+   "pages": {},
    "resources": [
     {
      "id": "playing-atari-with-deep-reinforcement-learning-mnih-et-al",
@@ -661,6 +671,7 @@
   "rl-dqn-plus": {
    "title": "DQN Improvements",
    "unit": 1,
+   "pages": {},
    "resources": [
     {
      "id": "rainbow-hessel-et-al",
@@ -692,6 +703,7 @@
   "rl-pg": {
    "title": "Policy Gradients",
    "unit": 2,
+   "pages": {},
    "resources": [
     {
      "id": "spinning-up-intro-to-policy-optimization",
@@ -717,6 +729,7 @@
   "rl-reinforce": {
    "title": "REINFORCE and Baselines",
    "unit": 2,
+   "pages": {},
    "resources": [
     {
      "id": "sutton-barto-chapter-13",
@@ -736,6 +749,7 @@
   "rl-ac": {
    "title": "Actor-Critic Methods",
    "unit": 2,
+   "pages": {},
    "resources": [
     {
      "id": "sutton-barto-chapter-13",
@@ -755,6 +769,7 @@
   "rl-gae": {
    "title": "Advantage Estimation",
    "unit": 2,
+   "pages": {},
    "resources": [
     {
      "id": "generalized-advantage-estimation-schulman-et-al",
@@ -768,6 +783,7 @@
   "rl-trpo": {
    "title": "Natural Policy Gradient and TRPO",
    "unit": 2,
+   "pages": {},
    "resources": [
     {
      "id": "trust-region-policy-optimization-schulman-et-al",
@@ -781,6 +797,7 @@
   "rl-ppo": {
    "title": "Proximal Policy Optimization",
    "unit": 2,
+   "pages": {},
    "resources": [
     {
      "id": "proximal-policy-optimization-algorithms-schulman-et-al",
@@ -800,6 +817,7 @@
   "rl-offpolicy-ac": {
    "title": "Off-Policy Actor-Critic",
    "unit": 2,
+   "pages": {},
    "resources": [
     {
      "id": "ddpg-lillicrap-et-al",
@@ -825,6 +843,7 @@
   "rl-sac": {
    "title": "SAC and Maximum Entropy RL",
    "unit": 2,
+   "pages": {},
    "resources": [
     {
      "id": "soft-actorcritic-haarnoja-et-al",
@@ -844,6 +863,7 @@
   "rl-model-based": {
    "title": "Model-Based RL",
    "unit": 2,
+   "pages": {},
    "resources": [
     {
      "id": "muzero-schrittwieser-et-al",
@@ -869,6 +889,7 @@
   "rl-mcts": {
    "title": "Monte Carlo Tree Search",
    "unit": 2,
+   "pages": {},
    "resources": [
     {
      "id": "alphazero-silver-et-al",
@@ -882,6 +903,7 @@
   "rl-imitation": {
    "title": "Imitation Learning",
    "unit": 3,
+   "pages": {},
    "resources": [
     {
      "id": "dagger-ross-et-al",
@@ -901,6 +923,7 @@
   "rl-offline": {
    "title": "Offline RL",
    "unit": 3,
+   "pages": {},
    "resources": [
     {
      "id": "offline-rl-tutorial-review-and-perspectives-levine-et-al",
@@ -920,6 +943,7 @@
   "rl-irl": {
    "title": "Reward Modeling and Inverse RL",
    "unit": 3,
+   "pages": {},
    "resources": [
     {
      "id": "deep-rl-from-human-preferences-christiano-et-al",
@@ -939,6 +963,7 @@
   "rl-lm-policies": {
    "title": "Language Models as Policies",
    "unit": 4,
+   "pages": {},
    "resources": [
     {
      "id": "rlhf-book-lambert",
@@ -958,6 +983,7 @@
   "rl-rlhf": {
    "title": "RL from Human Feedback",
    "unit": 4,
+   "pages": {},
    "resources": [
     {
      "id": "learning-to-summarize-from-human-feedback-stiennon-et-al",
@@ -983,6 +1009,7 @@
   "rl-ppo-lm": {
    "title": "PPO for Language Models",
    "unit": 4,
+   "pages": {},
    "resources": [
     {
      "id": "instructgpt-ouyang-et-al",
@@ -1002,6 +1029,7 @@
   "rl-dpo": {
    "title": "Direct Preference Optimization",
    "unit": 4,
+   "pages": {},
    "resources": [
     {
      "id": "direct-preference-optimization-rafailov-et-al",
@@ -1015,6 +1043,7 @@
   "rl-beyond-dpo": {
    "title": "Beyond DPO",
    "unit": 4,
+   "pages": {},
    "resources": [
     {
      "id": "a-general-theoretical-paradigm-to-understand-learning-from-human-preferences-ipo-azar-et-al",
@@ -1046,6 +1075,7 @@
   "rl-rlvr": {
    "title": "RL with Verifiable Rewards",
    "unit": 4,
+   "pages": {},
    "resources": [
     {
      "id": "deepseekmath-grpo-shao-et-al",
@@ -1065,6 +1095,7 @@
   "rl-reasoning": {
    "title": "Reasoning Models",
    "unit": 4,
+   "pages": {},
    "resources": [
     {
      "id": "deepseekr1",
@@ -1084,6 +1115,7 @@
   "rl-reward-hacking": {
    "title": "Reward Hacking and Overoptimization",
    "unit": 4,
+   "pages": {},
    "resources": [
     {
      "id": "scaling-laws-for-reward-model-overoptimization-gao-et-al",
@@ -1109,6 +1141,7 @@
   "rl-prm": {
    "title": "Process Rewards and Search",
    "unit": 4,
+   "pages": {},
    "resources": [
     {
      "id": "lets-verify-step-by-step-lightman-et-al",
@@ -1128,6 +1161,7 @@
   "rl-agentic": {
    "title": "Agentic RL",
    "unit": 4,
+   "pages": {},
    "resources": [
     {
      "id": "webgpt-nakano-et-al",
@@ -1141,6 +1175,7 @@
   "rl-rlaif": {
    "title": "RLAIF and Constitutional AI",
    "unit": 4,
+   "pages": {},
    "resources": [
     {
      "id": "constitutional-ai-bai-et-al",
@@ -1160,6 +1195,7 @@
   "rl-frontiers": {
    "title": "Frontiers in RL",
    "unit": 4,
+   "pages": {},
    "resources": []
   }
  },
@@ -1168,6 +1204,7 @@
    "id": "hw-01",
    "kind": "notebook",
    "title": "Homework 01 - Bandits",
+   "points": 10,
    "due": "2027-01-25"
   },
   {
