@@ -5,7 +5,7 @@ The public site for CSE 40124, [40124.williamtheisen.com](https://40124.williamt
 ## Changing what it says
 
 **The schedule, assignments, links, staff, room and office hours come from Bill's Editor.** Change them there (or in the
-course repo's `course.json` and the topics' `resources.csv`) and the site follows by itself within about fifteen minutes.
+course repo's `course.json` and the topics' `resources.csv`) and the site follows by itself, usually within five minutes.
 Nothing is typed into this repo for that, and `src/_data/course.json` is written by the build: never edit it.
 
 | To change | Where |
@@ -17,7 +17,7 @@ Nothing is typed into this repo for that, and `src/_data/course.json` is written
 | The description, grading table, policies and due times | `src/index.njk` in this repo |
 | The final project's page | `src/project.njk` in this repo |
 
-A topic's slides are linked once they are published, and not before.
+A topic's slides are linked once they are published, and not before; that can take a few hours to show.
 
 **If something is wrong** (a day that isn't a date, a topic that doesn't exist), the site stays as it was and an issue
 named "The site can't update" opens here, saying what to fix. It closes when the site updates again. To update right away, or to
@@ -25,10 +25,11 @@ see what happened, open **Actions > Build Site > Run workflow**.
 
 ## How it works
 
-- `.github/workflows/build.yaml` reads the course every ten minutes, and builds and deploys when what the site shows has
-  changed. A push to `main` builds and deploys too. It needs three secrets, `COURSE_KEY`, `LIBRARY_KEY` and `EDITOR_KEY`:
-  read-only keys made by `tools/site_keys.sh cse-40124` in billding-blocks.
-- GitHub turns the ten-minute check off when a public repo has had no commit for 60 days (a summer), and emails first: turn it back
+- When the course's schedule, assignments or links change, its repo pushes the branch `course-changed` here, and
+  `.github/workflows/build.yaml` reads the course, then builds and deploys if what the site shows has changed. It also
+  looks by itself every few hours, and a push to `main` builds and deploys too. It needs three secrets, `COURSE_KEY`,
+  `LIBRARY_KEY` and `EDITOR_KEY`: read-only keys made by `tools/site_keys.sh cse-40124` in billding-blocks.
+- GitHub turns the check every few hours off when a public repo has had no commit for 60 days (a summer), and emails first: turn it back
   on under **Actions > Build Site**.
 - `lib/course.js` is the one reader of `course.json`; every page's data is a view of it. It, `lib/coursework.js`,
   `scripts/` and the schedule's templates are the same in the other course sites: change them together.

@@ -1,0 +1,19 @@
+name: The course changed
+
+# The course repo pushes the branch course-changed here when its schedule, assignments or links change (its
+# .github/workflows/tell-the-site.yml), and this starts Build Site. The branch holds nothing: each push replaces it.
+
+on:
+  push:
+    branches: [ course-changed ]
+
+permissions:
+  actions: write   # starts the build
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run build.yaml -R "$GITHUB_REPOSITORY" --ref main -f if-changed=true

@@ -1,8 +1,10 @@
 name: Build Site (11ty)
 
-# The site is built from src/_data/course.json, what the course says in Bill's Editor (README.md). Every ten minutes
-# this reads the course repo itself and, when what the site shows has changed, builds, checks and deploys, then commits
-# the course.json that went live. It runs only here, on GitHub: nobody's computer has to be on.
+# The site is built from src/_data/course.json, what the course says in Bill's Editor (README.md). When the course repo
+# changes it tells this one (course-changed.yaml), and this reads the course itself and, when what the site shows has
+# changed, builds, checks and deploys, then commits the course.json that went live. It runs only here, on GitHub:
+# nobody's computer has to be on. GitHub's timer is the backstop, for anything that doesn't tell (slides that were just
+# published): it asks for every ten minutes, and GitHub starts it every few hours.
 #
 # When something in the course can't be read or a page is missing, nothing is deployed: the site stays as it was and an
 # issue in this repo says what to fix. The issue closes itself when the next run works.
@@ -13,6 +15,11 @@ on:
   pull_request:
     branches: [ main ]
   workflow_dispatch:
+    inputs:
+      if-changed:
+        description: Deploy only if what the site shows has changed
+        type: boolean
+        default: false
   schedule:
     - cron: '7-59/10 * * * *'
 
@@ -105,8 +112,10 @@ jobs:
 
       - name: Has it changed?
         id: changed
+        env:
+          IF_CHANGED: ${{ github.event_name == 'schedule' || inputs.if-changed }}
         run: |
-          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ -z "$(git status --porcelain src/_data)" ]; then
+          if [ "$IF_CHANGED" = true ] && [ -z "$(git status --porcelain src/_data)" ]; then
             echo "Nothing the site shows has changed"
           else
             echo "build=true" >> "$GITHUB_OUTPUT"
