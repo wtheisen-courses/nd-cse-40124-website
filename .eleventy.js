@@ -73,18 +73,14 @@ module.exports = function(eleventyConfig) {
       taColorMap[taId] = TA_COLOR_PALETTE[index % TA_COLOR_PALETTE.length];
     });
 
-    // Helper: parse "10:00 AM - 11:30 AM|Location" format
-    function parseOfficeHours(ohStr) {
-      if (!ohStr) return null;
-      const parts = ohStr.split('|');
-      const timeRange = parts[0].trim();
-      const location = parts[1] ? parts[1].trim() : '';
-      const timeParts = timeRange.split(' - ');
+    // Helper: a time as the course has it, "10:00 AM - 11:30 AM", with its room
+    function parseHours(time, room) {
+      const timeParts = (time || '').split(' - ');
       if (timeParts.length !== 2) return null;
       const start = parseTimeToMinutes(timeParts[0].trim());
       const end = parseTimeToMinutes(timeParts[1].trim());
       if (start === null || end === null) return null;
-      return { start, end, time: timeRange, location };
+      return { start, end, time, location: room || '' };
     }
 
     // Collect all events for each day
@@ -99,7 +95,7 @@ module.exports = function(eleventyConfig) {
       // Class times
       const classHours = semesterInfo.class_times && semesterInfo.class_times[day];
       if (classHours) {
-        const parsed = parseOfficeHours(classHours + '|' + (semesterInfo.class_location || ''));
+        const parsed = parseHours(classHours, semesterInfo.class_location);
         if (parsed) {
           dayEvents[dayIdx].push({
             id: 'lecture',
@@ -118,8 +114,8 @@ module.exports = function(eleventyConfig) {
 
       // Instructor office hours
       const instructor = semesterInfo.Instructor;
-      if (instructor && instructor.office_hours && instructor.office_hours[day]) {
-        const parsed = parseOfficeHours(instructor.office_hours[day]);
+      for (const h of instructor ? instructor.office_hours.filter(h => h.day === day) : []) {
+        const parsed = parseHours(h.time, h.room);
         if (parsed) {
           dayEvents[dayIdx].push({
             id: 'instructor',
@@ -137,8 +133,8 @@ module.exports = function(eleventyConfig) {
 
       // TA office hours
       for (const [taId, ta] of Object.entries(semesterInfo.TAs || {})) {
-        if (ta.office_hours && ta.office_hours[day]) {
-          const parsed = parseOfficeHours(ta.office_hours[day]);
+        for (const h of ta.office_hours.filter(h => h.day === day)) {
+          const parsed = parseHours(h.time, h.room);
           if (parsed) {
             dayEvents[dayIdx].push({
               id: `ta-${taId}`,
@@ -488,18 +484,6 @@ module.exports = function(eleventyConfig) {
       'Sunday': 'Su'
     };
     return abbrevs[day] || day.charAt(0);
-  });
-
-  // Parse time string to get just the time part (before |)
-  eleventyConfig.addFilter("parseTime", function(timeStr) {
-    if (!timeStr) return '';
-    return timeStr.split('|')[0].trim();
-  });
-
-  // Parse location from time string (after |)
-  eleventyConfig.addFilter("parseLocation", function(timeStr) {
-    if (!timeStr || !timeStr.includes('|')) return '';
-    return timeStr.split('|')[1].trim();
   });
 
   // Extract term code (e.g., "sp26" from Term="Spring", Year="2026")
