@@ -54,7 +54,7 @@ jobs:
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         uses: actions/checkout@v7
         with:
-          repository: wtheisen-courses/${{ env.COURSE }}
+          repository: wtheisen-courses/nd-${{ env.COURSE }}-content
           ssh-key: ${{ secrets.COURSE_KEY }}
           path: _course
       - name: The shared library
