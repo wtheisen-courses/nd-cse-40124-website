@@ -16,7 +16,7 @@ body="The course site is still up, as it was before the last change. New changes
 
 ${said:-- The run stopped before it could say why.}
 
-Fix it in the course and the site updates itself within about fifteen minutes. [The run]($RUN)"
+Fix it in the course and the site updates itself, usually within five minutes. [The run]($RUN)"
 if [ -z "$issue" ]; then
   gh label create site-update --color B60205 --description "Opened and closed by the site's build" 2>/dev/null || true
   gh issue create --title "$title" --label site-update --body "$body"
