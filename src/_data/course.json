@@ -1211,6 +1211,7 @@
    "id": "hw-02",
    "kind": "notebook",
    "title": "Homework 02 - FrozenLake",
+   "points": 10,
    "due": "2027-02-01"
   },
   {
