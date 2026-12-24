@@ -3,7 +3,13 @@
 
 <h2>Task 1: {{ thing | capitalize }}</h2>
 
-{% if work.open %}
+{% if work.files %}
+<p>Download the {{ thing }} as a Word file to type your answers in, or as a PDF to print or write on. Answer the included questions, and submit it by the due date in the <a href="index.html#schedule">schedule</a>.</p>
+
+<div class="alert alert-success">
+<a href="{{ work.files.word }}">DOWNLOAD WORD</a> &nbsp;&middot;&nbsp; <a href="{{ work.files.pdf }}">DOWNLOAD PDF</a>
+</div>
+{% elif work.open %}
 <p>{% if work.copies %}The button opens your own copy{% else %}Open the {{ thing }}{% endif %}{% if work.where %} in {{ work.where }}{% endif %}. Answer the included questions, and submit it by the due date in the <a href="index.html#schedule">schedule</a>.</p>
 
 <div class="alert alert-success">
