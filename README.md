@@ -33,6 +33,9 @@ see what happened, open **Actions > Build Site > Run workflow**.
   on under **Actions > Build Site**.
 - `lib/course.js` is the one reader of `course.json`; every page's data is a view of it. It, `lib/coursework.js`,
   `scripts/` and the schedule's templates are the same in the other course sites: change them together.
+- A homework published in Bill's Editor (Chapter Settings, "Publish on the course site") is offered as Word and PDF,
+  from addresses on ai.williamtheisen.com that never change, so an edit published there needs nothing here. Until those
+  files are up, the page offers the assignment's link.
 - An assignment's page comes from its id: `hw-03` is `homework_03.html`, `lab-02` is `lab_02.html`, `reading-01` is
   `reading_01.html`, `packet-01` is `practice_packet_01.html`.
 

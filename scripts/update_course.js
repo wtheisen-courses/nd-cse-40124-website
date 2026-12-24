@@ -5,7 +5,8 @@
 //
 // CONTENT is the library with the course laid over it; BOOKMODEL is the editor's own course reader (billding-blocks,
 // native/BookCore), so the site reads a course exactly as the editor does. The export gives every topic the addresses its slides have once they are published. A page that isn't published yet
-// (404) is left out, so the site never links one; any other failure stops here, and the site stays as it is. A topic
+// (404) is left out, so the site never links one; any other failure stops here, and the site stays as it is. The same
+// goes for a homework's published files (its Word file and PDF). A topic
 // whose book notebook is published gets its student copy, opened from GitHub in Colab.
 const fs = require('fs');
 const path = require('path');
@@ -42,11 +43,16 @@ async function main(id, content, bookmodel) {
   const answer = await ask(NOTEBOOKS, 'GET');
   const notebooks = answer.ok ? await answer.json() : {};
   const left = [];
-  await Promise.all(Object.entries(course.topics).map(async ([slug, topic]) => {
+  const published = async (name, pages) => {
     const up = {};
-    for (const [key, url] of Object.entries(topic.pages || {})) {
-      if ((await ask(url, 'HEAD')).ok) up[key] = url; else left.push(`${slug} ${key}`);
+    for (const [key, url] of Object.entries(pages || {})) {
+      if ((await ask(url, 'HEAD')).ok) up[key] = url; else left.push(`${name} ${key}`);
     }
+    return up;
+  };
+  await Promise.all(course.assignments.filter(a => a.pages).map(async a => { a.pages = await published(a.id, a.pages); }));
+  await Promise.all(Object.entries(course.topics).map(async ([slug, topic]) => {
+    const up = await published(slug, topic.pages);
     const student = ((notebooks[slug] || {}).files || []).find(f => f.role === 'student');
     if (student) up.notebook = COLAB + student.path;
     topic.pages = up;
