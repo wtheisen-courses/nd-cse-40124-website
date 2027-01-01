@@ -471,8 +471,7 @@
      "id": "sutton-barto-chapter-1",
      "title": "Sutton & Barto - Chapter 1",
      "kind": "reading",
-     "link": "http://incompleteideas.net/book/RLbook2020.pdf",
-     "primary": true
+     "link": "http://incompleteideas.net/book/RLbook2020.pdf"
     },
     {
      "id": "a-long-peek-into-reinforcement-learning-weng",
@@ -488,7 +487,7 @@
     },
     {
      "id": "sutton-barto-chapter-2",
-     "title": "Sutton & Barto - Chapter 2",
+     "title": "Sutton & Barto - Chapter 2 (through Section 2.7)",
      "kind": "reading",
      "link": "http://incompleteideas.net/book/RLbook2020.pdf",
      "primary": true
